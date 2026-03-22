@@ -1,0 +1,6 @@
+# markdown files for me and codex
+*.md
+
+# unwanted text files
+*.txt
+!requirements.txt
