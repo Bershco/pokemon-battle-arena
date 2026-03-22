@@ -17,17 +17,6 @@ from task3_db import (
 )
 
 
-KNOWN_CHEATS = [
-    "KONAMI",
-    "CHEATSHEET",
-    "MEMEBIGBOY",
-    "LEGENDARY",
-    "IDDQD",
-    "POWEROVERWHELMING",
-    "ROSEBUD",
-    "TYPEBOOST",
-]
-
 CHEAT_EXPLANATIONS = {
     "KONAMI": "Instantly wins by fainting the opposing team.",
     "CHEATSHEET": "Reveals the hidden list of available cheats for this overlay session.",
@@ -51,7 +40,6 @@ def main():
 
     battle_id = _get_selected_battle_id()
     if battle_id:
-        _process_pending_cheat(battle_id)
         _render_battle_page(battle_id)
     else:
         _render_home_page()
@@ -309,6 +297,21 @@ def _render_pokemon_card(pokemon, stat_ranges):
 def _render_cheat_panel(battle_state):
     battle = battle_state["battle"]
     if battle["status"] != "active":
+        components.html(
+            """
+            <script>
+            (() => {
+              const parentDoc = window.parent.document;
+              const existing = parentDoc.getElementById("pokemon-cheat-overlay");
+              if (existing) {
+                existing.remove();
+              }
+              window.parent.__pokemonCheatOverlayControls = null;
+            })();
+            </script>
+            """,
+            height=0,
+        )
         return
 
     initial_feedback = st.session_state.pop(f"cheat_feedback_{battle['id']}", "")
@@ -509,12 +512,6 @@ def _render_cheat_panel(battle_state):
         """,
         height=0,
     )
-
-
-def _process_pending_cheat(battle_id):
-    return
-
-
 def _resolve_cheat_side(battle_state):
     battle = battle_state["battle"]
     if battle["mode"] == "pvai":
